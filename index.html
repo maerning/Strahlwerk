@@ -58,6 +58,7 @@ input[type=range]{width:100%;height:40px;accent-color:var(--t)}
 .task.xt{border-color:#E0A800;border-style:dashed}.task.xt .badge{background:#E0A800}.task.xt.solved{border-color:var(--gr);border-style:solid}
 .hero.sm{max-width:340px;margin:0 auto 8px;border-width:1.5px;border-radius:10px}
 .task h4 .hero.sm{margin-bottom:10px}
+.sim .task{margin:10px 0 4px}
 .alltag{margin:0 0 8px;font-size:15px;color:#333}
 </style></head><body>
 <header><div class="top"><div class="logo">Strahlwerk</div><div id="stars" style="font-weight:700;color:#b07a00;white-space:nowrap;font-size:14px"></div><div class="letters" id="letters"></div></div><nav id="nav"></nav></header>
@@ -80,7 +81,7 @@ const bild=(k,alt,kl="")=>`<img class="hero ${kl}" src="${IMG[k]}" alt="${alt}">
 const ROOMS=[
 {id:"start",nav:"Start",html:()=>`<img class="hero" src="${IMG.werk}" alt="Werkstatt mit Laser, Spiegeln und Zielscheibe"><h2>Praktikum bei der Lichttechnik</h2>
 ${talk("jana",J,"Hallo! Ich bin Jana, Lichttechnikerin bei <b>Strahlwerk</b>. Wir bauen Lichtshows für Bühnen und lenken Laserlicht mit Spiegeln genau dorthin, wo es hin soll. Diese Woche bist du dabei.")}
-<div class="card"><b>So läuft dein Praktikum:</b><br>• Es gibt 6 Räume mit insgesamt 16 Aufgaben.<br>• In jedem Raum steht ein <b>Wissen</b>-Kasten und ein Versuch zum Ausprobieren.<br>• Der nächste Raum öffnet sich erst, wenn du alle Aufgaben eines Raums gelöst hast.<br>• Für jede gelöste Aufgabe bekommst du einen <b>Buchstaben</b>. Die Buchstaben kommen durcheinander.<br>• Am Ende bildest du daraus das <b>Lösungswort</b> und bekommst deine Bescheinigung.<br>• In jedem Raum warten unten <b>★ Extra-Versuche</b> aus dem Alltag: Rückspiegel, Fahrradreflektor, Ganzkörperspiegel … Dafür gibt es Sterne.<br>• Zugabe: In <b>Raum 7</b> sicherst du ein Schmuckstück mit Lasern, und am Ende wartet ein <b>Quiz</b>.<br><span class="small">Dein Stand wird auf diesem Gerät gespeichert.</span></div>`},
+<div class="card"><b>So läuft dein Praktikum:</b><br>• Es gibt 6 Räume mit insgesamt 16 Aufgaben.<br>• In jedem Raum steht ein <b>Wissen</b>-Kasten und ein Versuch zum Ausprobieren.<br>• Der nächste Raum öffnet sich erst, wenn du alle Aufgaben eines Raums gelöst hast.<br>• Für jede gelöste Aufgabe bekommst du einen <b>Buchstaben</b>. Die Buchstaben kommen durcheinander.<br>• Am Ende bildest du daraus das <b>Lösungswort</b> und bekommst deine Bescheinigung.<br>• In jedem Raum warten unten <b>★ Extra-Versuche</b> aus dem Alltag: Rückspiegel, Fahrradreflektor, Ganzkörperspiegel … Dafür gibt es Sterne.<br>• Der Raum <b>🔬 Labor</b> ist für die nächste Stunde und immer offen.<br>• Zugabe: In <b>Raum 7</b> sicherst du ein Schmuckstück mit Lasern, und am Ende wartet ein <b>Quiz</b>.<br><span class="small">Dein Stand wird auf diesem Gerät gespeichert.</span></div>`},
 
 {id:"r1",nav:"1 Werkstatt",title:"Raum 1: Die Werkstatt",html:()=>talk("jana",J,"Bevor du an die Geräte darfst, brauchst du unsere Fachsprache. Ohne die versteht dich hier niemand.")+
 wissen(`Trifft Licht auf einen Spiegel, wird es <b>reflektiert</b> (zurückgeworfen). Der ankommende Strahl heißt <b>einfallender Lichtstrahl</b>, der zurückgeworfene <b>reflektierter Lichtstrahl</b>.<br>Im Auftreffpunkt denkt man sich eine Hilfslinie senkrecht zum Spiegel: das <b>Einfallslot</b>.<br>Der <b>Einfallswinkel α</b> liegt zwischen einfallendem Strahl und Lot, der <b>Reflexionswinkel α′</b> zwischen Lot und reflektiertem Strahl.`)+
@@ -172,7 +173,24 @@ xtasks:[
 
 {id:"quiz",nav:"Quiz",title:"Das Abschluss-Quiz",html:()=>talk("jana",J,"Zum Schluss prüfe ich, was du aus dem Praktikum mitnimmst. Zehn Fragen aus dem Alltag. Es zählt, was du beim ersten Versuch richtig hast.")+`<div id="quizBox"></div>`},
 
-{id:"ziel",nav:"Ziel",title:"Geschafft?",html:()=>`<div id="zielBox"></div>`}
+{id:"ziel",nav:"Ziel",title:"Geschafft?",html:()=>`<div id="zielBox"></div>`},
+
+{id:"labor",nav:"🔬 Labor",frei:true,title:"Das Labor",html:()=>bild("messplatz","Messplatz mit Laser, Spiegel und Geodreieck")+talk("jana",J,"Willkommen im Labor! Hier prüfst du das Reflexionsgesetz mit einem echten Messplatz und löst die Mission mit dem Laser. Die Aufgaben stehen auf deinem Arbeitsblatt (A3 und A5).")+
+`<div class="card sim"><h3>Labor 1: Der Messplatz (A3)</h3><p class="alltag">Tippe auf eine Linie: Der Laser leuchtet über diese Linie auf den Spiegel. Lies den Reflexionswinkel rechts an der Skala ab.</p><div id="labM"></div>
+<div class="row"><button class="btn sec" data-l="20">Linie 1</button><button class="btn sec" data-l="40">Linie 2</button><button class="btn sec" data-l="60">Linie 3</button></div><div id="labT1"></div>
+<p class="alltag" style="margin-top:12px"><b>Volltreffer:</b> Das Ziel Z liegt bei 50° auf der rechten Skala. Stell ein, über welche Stelle der linken Skala der Laser kommen muss. Erst überlegen, dann „Laser an“!</p>
+<input type="range" id="labA" min="0" max="85" step="1" value="10"><div class="row"><span class="read" id="labAR"></span><button class="btn" id="labGo">Laser an</button></div><div class="read" id="labR"></div><div id="labT1b"></div></div>
+<div class="card sim"><h3>Labor 2: Die Mission (A5)</h3><p class="alltag">Das ist eure Missionsunterlage von oben. Die Säule versperrt den direkten Weg. Plant zuerst auf Papier, wo das Licht die Spiegelwand treffen muss. Dann hier testen.</p><div id="labMis"></div>
+<div class="row"><button class="btn sec" id="labS1">Sensor 1</button><button class="btn sec" id="labS2">Sensor 2</button></div>
+<div class="row"><b>Treffpunkt an der Wand bei</b><input class="num" id="labX" type="text" inputmode="decimal" aria-label="Treffpunkt in cm"> <b>cm</b><button class="btn" id="labMGo">Laser an</button></div>
+<label id="labHL" style="display:none"><input type="checkbox" id="labH" style="width:22px;height:22px;vertical-align:middle"> Hilfe: Spiegelbild zeigen</label><div class="read" id="labMR"></div><div id="labT2"></div></div>`,
+xtasks:[
+ {type:"num",q:"A3: Lies den Reflexionswinkel bei Linie 1 ab.",sol:20,unit:"°",tol:1,tip:"Tippe auf „Linie 1“ und lies rechts ab, wo der blaue Strahl die Skala kreuzt."},
+ {type:"num",q:"A3: Lies den Reflexionswinkel bei Linie 3 ab.",sol:60,unit:"°",tol:1,tip:"Tippe auf „Linie 3“ und lies rechts an der Skala ab."},
+ {type:"sim",key:"labZ",q:"A3: Triff das Ziel Z mit „Laser an“.",tip:"Einfallswinkel und Reflexionswinkel sind gleich groß."},
+ {type:"sim",key:"labS1",q:"A5: Triff Sensor 1 über den Spiegel.",tip:"Zeichne auf der Missionsunterlage das Spiegelbild des Sensors hinter die Wand und verbinde es mit dem Laser. Wo kreuzt die Linie die Wand?"},
+ {type:"sim",key:"labS2",q:"A5 für Schnelle: Triff auch Sensor 2.",tip:"Gleicher Trick: Spiegelbild von Sensor 2 zeichnen, mit dem Laser verbinden, an der Wand ablesen."}
+]}
 ];
 // Aufgaben durchnummerieren
 let TN=0,SN=0; ROOMS.forEach(r=>{(r.tasks||[]).forEach(t=>{t.n=TN++;t.id="t"+t.n});(r.xtasks||[]).forEach(t=>{t.star=1;t.s=SN++;t.id="s"+t.s})});
@@ -198,7 +216,7 @@ function letters(){const el=$("#letters");el.innerHTML="";for(let i=0;i<TN;i++){
 function nav(){const el=$("#nav");el.innerHTML="";ROOMS.forEach((r,i)=>{const b=document.createElement("button");b.textContent=r.nav;if(i===state.room)b.className="act";const ts=r.tasks||r.xtasks;if(ts&&ts.every(isDone))b.classList.add("done");if(r.id==="quiz"&&state.quizDone)b.classList.add("done");if(!offen(i)){b.disabled=true;b.style.opacity=0.45;b.textContent="🔒 "+r.nav}b.onclick=()=>go(i);el.appendChild(b)})}
 const FREI=/[?&]lehrer=1/.test(location.search);
 const fertig=r=>!(r.tasks)||r.tasks.every(isDone);
-const offen=i=>FREI||ROOMS.slice(0,i).every(fertig);
+const offen=i=>FREI||(ROOMS[i]&&ROOMS[i].frei)||ROOMS.slice(0,i).filter(r=>!r.frei).every(fertig);
 function go(i){if(!offen(i))return;state.room=i;save();render();window.scrollTo(0,0)}
 function sperre(){const n=$("#nxt"),h=$("#nxtH");if(!n)return;const ok=offen(state.room+1);n.disabled=!ok;n.style.opacity=ok?1:0.45;if(h)h.textContent=ok?"":"Weiter geht es erst, wenn du alle Aufgaben in diesem Raum gelöst hast."}
 function solve(t){if(isDone(t))return;if(t.star)state.stars[t.s]=1;else state.done[t.n]=1;save();letters();nav();sperre();const c=$("#task"+t.id);if(c){c.classList.add("solved");const f=$(".fb",c);f.className="fb ok";f.innerHTML="Richtig! "+lohn(t);c.querySelectorAll("button,input,select").forEach(e=>e.disabled=true)}}
@@ -207,7 +225,7 @@ function taskHtml(t){let h=`<div class="card task${t.star?" xt":""}" id="task${t
  if(t.type==="mc")h+=`<div class="opts">`+t.opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join("")+`</div>`;
  if(t.type==="num")h+=`<div class="row"><input class="num" type="text" inputmode="decimal" aria-label="Antwort"> <b>${t.unit}</b> <button class="btn">Prüfen</button></div>`;
  if(t.type==="match")h+=t.items.map((it,i)=>`<div class="row"><b style="width:24px">${it}</b><select data-i="${i}"><option value="">– wählen –</option>`+t.opts.map((o,k)=>`<option value="${k}">${o}</option>`).join("")+`</select></div>`).join("")+`<button class="btn">Prüfen</button>`;
- if(t.type==="sim")h+=`<div class="small">Diese Aufgabe löst du oben im Versuch.</div>`;
+ if(t.type==="sim")h+=`<div class="small">${t.star&&t.key&&t.key.startsWith("lab")?"Diese Aufgabe löst du direkt hier drüber.":"Diese Aufgabe löst du oben im Versuch."}</div>`;
  return h+`<div class="fb"></div></div>`}
 function wire(t){const c=$("#task"+t.id);
  if(isDone(t)){c.classList.add("solved");const f=$(".fb",c);f.className="fb ok";f.innerHTML="Gelöst. "+lohn(t);c.querySelectorAll("button,input,select").forEach(e=>e.disabled=true);
@@ -216,7 +234,7 @@ function wire(t){const c=$("#task"+t.id);
  if(t.type==="num")$(".btn",c).onclick=()=>{const v=parseFloat($("input",c).value.replace(",","."));if(isNaN(v)){bad(t,"Gib eine Zahl ein.");return}if(Math.abs(v-t.sol)<=(t.tol||0.01))solve(t);else bad(t)};
  if(t.type==="match")$(".btn",c).onclick=()=>{const s=[...c.querySelectorAll("select")];if(s.some(x=>x.value==="")){bad(t,"Wähle für jede Nummer einen Begriff.");return}const r=s.filter((x,i)=>+x.value===t.sol[i]).length;if(r===s.length)solve(t);else bad(t,r+" von "+s.length+" stimmen.")}}
 function render(){letters();nav();const r=ROOMS[state.room];const m=$("#main");
- m.innerHTML=`<section class="act">`+(r.title?`<h2>${r.title}</h2>`:"")+r.html()+(r.tasks||[]).map(taskHtml).join("")+(r.extra?`<h2 class="xh">★ Extra-Versuche</h2><p class="small">Zum Ausprobieren. Für jeden gelösten Extra-Versuch gibt es einen Stern.</p>`+r.extra()+(r.xtasks||[]).map(taskHtml).join(""):"")+
+ m.innerHTML=`<section class="act">`+(r.title?`<h2>${r.title}</h2>`:"")+r.html()+(r.tasks||[]).map(taskHtml).join("")+(r.extra?`<h2 class="xh">★ Extra-Versuche</h2><p class="small">Zum Ausprobieren. Für jeden gelösten Extra-Versuch gibt es einen Stern.</p>`+r.extra()+(r.xtasks||[]).map(taskHtml).join(""):(r.xtasks||[]).map(taskHtml).join(""))+
  `<div class="next">`+(state.room>0?`<button class="btn sec" id="prev">← zurück</button>`:`<span></span>`)+(state.room<ROOMS.length-1?`<button class="btn" id="nxt">${state.room===0?"Praktikum starten":"weiter →"}</button>`:"")+`</div><div class="small" id="nxtH" style="text-align:right;margin-top:6px"></div></section>`;
  [...(r.tasks||[]),...(r.xtasks||[])].forEach(wire); if($("#prev"))$("#prev").onclick=()=>go(state.room-1); if($("#nxt"))$("#nxt").onclick=()=>go(state.room+1);
  sperre(); if(SIMS[r.id])SIMS[r.id](); if(SIMX[r.id])SIMX[r.id]()}
@@ -400,6 +418,57 @@ SIMS.quiz=function(){const box=$("#quizBox");let i=0;while(i<QUIZ.length&&state.
   box.innerHTML=`<div class="card task"><div class="small">Frage ${i+1} von ${QUIZ.length}</div><h4>${q}</h4><div class="opts">`+o.map((t,k)=>`<button data-i="${k}">${t}</button>`).join("")+`</div><div class="fb"></div></div>`;
   box.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{const f=$(".fb",box);if(+b.dataset.i===sol){b.classList.add("ok");state.quiz[i]=erst?1:0;save();box.querySelectorAll(".opts button").forEach(e=>e.disabled=true);f.className="fb ok";f.innerHTML=erk+`<div style="margin-top:10px"><button class="btn" id="qW">${i<QUIZ.length-1?"Nächste Frage":"Ergebnis"}</button></div>`;$("#qW").onclick=()=>{i++;frage()}}else{b.classList.add("bad");b.disabled=true;erst=false;f.className="fb bad";f.textContent="Noch nicht. Versuch es noch einmal."}})};
  if(state.quizDone)ende();else frage()};
+
+SIMX.labor=function(){
+ const XT=ROOMS.find(r=>r.id==="labor").xtasks,mv=(ts,id)=>ts.forEach(t=>{const e=$("#task"+t.id);if(e)$(id).appendChild(e)});mv(XT.slice(0,2),"#labT1");mv(XT.slice(2,3),"#labT1b");mv(XT.slice(3),"#labT2");
+ // ---- Messplatz
+ const cx=170,cy=192,R=118;let mode=null,beam=null,shot=false;
+ const P=(a,r)=>[cx+r*Math.sin(rad(a)),cy-r*Math.cos(rad(a))];
+ const draw=()=>{let g=`<path d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="#FFF8DC" stroke="#555" stroke-width="1.2"/>`;
+  for(let w=-90;w<=90;w+=5){const l=w%10?5:10,[x1,y1]=P(w,R),[x2,y2]=P(w,R-l);g+=ln(x1,y1,x2,y2,"#555",1.2);if(w%10===0){const[x,y]=P(w,R+11);g+=tx(x,y+3,Math.abs(w),"#444",9)}}
+  [[20,"1"],[40,"2"],[60,"3"]].forEach(([a,n])=>{const[x,y]=P(-a,R-3);g+=ln(x,y,cx,cy,"#9aa5ab",1.4,"5 4");const[lx,ly]=P(-a,R-22);g+=`<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="8" fill="#fff" stroke="#555"/>`+tx(lx,ly+3.5,n,"#333",10,"middle",true)});
+  const[zx,zy]=P(50,R-16);g+=`<circle cx="${zx.toFixed(1)}" cy="${zy.toFixed(1)}" r="9" fill="none" stroke="${GRN}" stroke-width="2.5"/>`+tx(zx,zy+4,"Z",GRN,11,"middle",true);
+  g+=spiegel(16,cy,324,cy)+ln(cx,cy,cx,cy-R-16,"#666",1.6,"6 5")+tx(cx,10,"Lot","#666",10);
+  if(beam!==null){const[x1,y1]=P(-beam,R-1);
+   if(shot){const[x2,y2]=P(beam,R+6);g+=ln(x1,y1,cx,cy,ORG,3.2)+pfeil(x1,y1,cx,cy,ORG,0.4)+ln(cx,cy,x2,y2,BLU,3.2)+pfeil(cx,cy,x2,y2,BLU,0.65)}
+   else g+=ln(x1,y1,cx,cy,ORG,2,"3 4")}
+  g+=`<rect x="${cx-4}" y="${cy-4}" width="8" height="8" fill="#1E1E1E"/>`;
+  $("#labM").innerHTML=`<svg viewBox="0 0 340 205" role="img" aria-label="Messplatz von oben: Spiegel, Lot, Winkelskala, Linien 1 bis 3 und Ziel Z bei 50 Grad">${g}</svg>`};
+ document.querySelectorAll("#labM ~ .row [data-l]").forEach(b=>b.onclick=()=>{mode="m";beam=+b.dataset.l;shot=true;$("#labR").textContent="Laser über Linie "+({20:1,40:2,60:3})[beam]+". Lies rechts ab, wo der blaue Strahl die Skala kreuzt.";draw()});
+ const sA=$("#labA");sA.oninput=()=>{mode="z";beam=+sA.value;shot=false;$("#labAR").textContent="Laser kommt über "+beam+"° (linke Skala)";$("#labR").textContent="";draw()};
+ $("#labGo").onclick=()=>{mode="z";beam=+sA.value;shot=true;draw();const hit=Math.abs(beam-50)<=1;$("#labR").textContent=hit?"Volltreffer! Das Licht trifft Z.":"Daneben. Wo trifft der blaue Strahl die Skala? Ändere den Winkel und versuch es noch einmal.";if(hit)solve(simKey.labZ)};
+ sA.oninput();
+ // ---- Mission
+ const X=x=>(x-5)*1.6,Y=y=>(y-28)*1.6,WY=125,L=[45,250],S={1:[165,215],2:[180,165]},C=[95,205,120,262];let sen=1,miss={1:0,2:0},last=null;
+ const opt=k=>{const s=S[k],iy=2*WY-s[1];return L[0]+(s[0]-L[0])*(L[1]-WY)/(L[1]-iy)};
+ const inCol=(x,y)=>x>=C[0]&&x<=C[2]&&y>=C[1]&&y<=C[3];
+ const dm=()=>{let g=`<rect x="0" y="0" width="340" height="${Y(WY)}" fill="#f1f3f5"/>`+tx(12,14,"hinter der Wand","#999",10,"start");
+  for(let m=15;m<=195;m+=5){const l=m%20===0?7:m%10===0?5:3;g+=ln(X(m),Y(WY),X(m),Y(WY)+l,"#555",1.2);if(m%20===0)g+=tx(X(m),Y(WY)+17,m/10,"#444",10)}
+  g+=tx(X(198),Y(WY)+17,"cm","#444",9,"start")+spiegel(X(12),Y(WY),X(198),Y(WY));
+  g+=`<rect x="${X(C[0])}" y="${Y(C[1])}" width="${(C[2]-C[0])*1.6}" height="${(C[3]-C[1])*1.6}" fill="#d9dde1" stroke="#1E1E1E" stroke-width="1.5"/>`+tx(X(107.5),Y(236),"Säule","#333",11,"middle",true);
+  if($("#labH").checked){const s=S[sen],iy=2*WY-s[1];g+=`<circle cx="${X(s[0])}" cy="${Y(iy)}" r="9" fill="none" stroke="${GRN}" stroke-width="2" stroke-dasharray="3 3"/>`+tx(X(s[0])-13,Y(iy)+4,"Spiegelbild",GRN,10,"end")+ln(X(s[0]),Y(iy),X(s[0]),Y(s[1]),GRN,1,"2 4")+ln(X(L[0]),Y(L[1]),X(s[0]),Y(iy),"#999",1.5,"5 4")}
+  if(last){g+=last}
+  [1,2].forEach(k=>{const s=S[k],on=k===sen;g+=`<circle cx="${X(s[0])}" cy="${Y(s[1])}" r="10" fill="#fff" stroke="${GRN}" stroke-width="${on?3.5:1.5}" opacity="${on?1:0.55}"/><circle cx="${X(s[0])}" cy="${Y(s[1])}" r="4" fill="${GRN}" opacity="${on?1:0.55}"/>`+tx(X(s[0]),Y(s[1])+23,"Sensor "+k,GRN,10,"middle",on)});
+  g+=`<rect x="${X(L[0])-18}" y="${Y(L[1])-10}" width="36" height="20" rx="3" fill="${ROT}"/>`+tx(X(L[0]),Y(L[1])+4,"Laser","#fff",9,"middle",true);
+  $("#labMis").innerHTML=`<svg viewBox="0 0 340 400" role="img" aria-label="Missionsunterlage von oben: Laser, Säule, Spiegelwand mit Zentimeter-Skala und zwei Sensoren">${g}</svg>`;
+  $("#labS1").className="btn"+(sen===1?"":" sec");$("#labS2").className="btn"+(sen===2?"":" sec")};
+ const shoot=()=>{const v=parseFloat($("#labX").value.replace(",","."));if(isNaN(v)||v<1.5||v>19.5){$("#labMR").textContent="Gib eine Zahl zwischen 1,5 und 19,5 ein.";return}
+  const px=v*10,s=S[sen];let seg="",blocked=false;
+  // Hinweg
+  let ex=px,ey=WY;for(let t=0;t<=1;t+=0.005){const x=L[0]+(px-L[0])*t,y=L[1]+(WY-L[1])*t;if(inCol(x,y)){ex=x;ey=y;blocked=true;break}}
+  seg+=ln(X(L[0]),Y(L[1]),X(ex),Y(ey),ROT,3)+pfeil(X(L[0]),Y(L[1]),X(ex),Y(ey),ROT,0.5);
+  let hit=false;
+  if(!blocked){const dx=px-L[0],dy=L[1]-WY,n=Math.hypot(dx,dy),ux=dx/n,uy=dy/n;hit=Math.abs(px-opt(sen))<=3;let x=px,y=WY,ox=x,oy=y;
+   for(let k=0;k<600;k++){x+=ux;y+=uy;if(inCol(x,y)||x<5||x>210||y>270)break;if(hit&&Math.hypot(x-s[0],y-s[1])<2)break;ox=x;oy=y}
+   if(hit){ox=s[0];oy=s[1]}
+   seg+=ln(X(px),Y(WY),X(ox),Y(oy),ROT,3)+pfeil(X(px),Y(WY),X(ox),Y(oy),ROT,0.5)+`<circle cx="${X(px)}" cy="${Y(WY)}" r="4" fill="${ROT}"/>`}
+  last=seg;
+  if(hit){$("#labMR").textContent="Treffer! Sensor "+sen+" meldet: Lichtschranke steht.";solve(simKey["labS"+sen])}
+  else{miss[sen]++;$("#labMR").textContent=(blocked?"Der Strahl trifft die Säule.":"Daneben, der Sensor bekommt kein Licht.")+" Prüfe deine Zeichnung auf der Missionsunterlage.";if(miss[sen]>=2)$("#labHL").style.display="block"}
+  dm()};
+ $("#labS1").onclick=()=>{sen=1;last=null;$("#labMR").textContent="";$("#labHL").style.display=miss[1]>=2?"block":"none";$("#labH").checked=false;dm()};
+ $("#labS2").onclick=()=>{sen=2;last=null;$("#labMR").textContent="";$("#labHL").style.display=miss[2]>=2?"block":"none";$("#labH").checked=false;dm()};
+ $("#labMGo").onclick=shoot;$("#labH").onchange=dm;dm()};
 
 if(!offen(state.room))state.room=ROOMS.findIndex(r=>!fertig(r));
 render();
