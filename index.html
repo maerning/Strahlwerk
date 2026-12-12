@@ -180,7 +180,7 @@ xtasks:[
 <div class="row"><button class="btn sec" data-l="20">Linie 1</button><button class="btn sec" data-l="40">Linie 2</button><button class="btn sec" data-l="60">Linie 3</button></div><div id="labT1"></div>
 <p class="alltag" style="margin-top:12px"><b>Volltreffer:</b> Das Ziel Z liegt bei 50° auf der rechten Skala. Stell ein, über welche Stelle der linken Skala der Laser kommen muss. Erst überlegen, dann „Laser an“!</p>
 <input type="range" id="labA" min="0" max="85" step="1" value="10"><div class="row"><span class="read" id="labAR"></span><button class="btn" id="labGo">Laser an</button></div><div class="read" id="labR"></div><div id="labT1b"></div></div>
-<div class="card sim"><h3>Labor 2: Die Mission (A5)</h3><p class="alltag">Das ist eure Missionsunterlage von oben. Die Säule versperrt den direkten Weg. Plant zuerst auf Papier, wo das Licht die Spiegelwand treffen muss. Dann hier testen.</p><div id="labMis"></div>
+<div class="card sim"><h3>Labor 2: Die Mission (A5)</h3><p class="alltag">Ein Museum von oben. Die Säule versperrt den direkten Weg zum Sensor. <b>Plane erst:</b> Tippe hinter die Wand dorthin, wo das Spiegelbild des Sensors liegt. Das Lineal links zeigt, wie weit etwas von der Wand entfernt ist. Dann siehst du, wo die Linie vom Laser die Wand kreuzt. <b>Dann teste:</b> Zahl eintragen, „Laser an“.</p><div id="labMis"></div>
 <div class="row"><button class="btn sec" id="labS1">Sensor 1</button><button class="btn sec" id="labS2">Sensor 2</button></div>
 <div class="row"><b>Treffpunkt an der Wand bei</b><input class="num" id="labX" type="text" inputmode="decimal" aria-label="Treffpunkt in cm"> <b>cm</b><button class="btn" id="labMGo">Laser an</button></div>
 <label id="labHL" style="display:none"><input type="checkbox" id="labH" style="width:22px;height:22px;vertical-align:middle"> Hilfe: Spiegelbild zeigen</label><div class="read" id="labMR"></div><div id="labT2"></div></div>`,
@@ -188,8 +188,8 @@ xtasks:[
  {type:"num",q:"A3: Lies den Reflexionswinkel bei Linie 1 ab.",sol:20,unit:"°",tol:1,tip:"Tippe auf „Linie 1“ und lies rechts ab, wo der blaue Strahl die Skala kreuzt."},
  {type:"num",q:"A3: Lies den Reflexionswinkel bei Linie 3 ab.",sol:60,unit:"°",tol:1,tip:"Tippe auf „Linie 3“ und lies rechts an der Skala ab."},
  {type:"sim",key:"labZ",q:"A3: Triff das Ziel Z mit „Laser an“.",tip:"Einfallswinkel und Reflexionswinkel sind gleich groß."},
- {type:"sim",key:"labS1",q:"A5: Triff Sensor 1 über den Spiegel.",tip:"Zeichne auf der Missionsunterlage das Spiegelbild des Sensors hinter die Wand und verbinde es mit dem Laser. Wo kreuzt die Linie die Wand?"},
- {type:"sim",key:"labS2",q:"A5 für Schnelle: Triff auch Sensor 2.",tip:"Gleicher Trick: Spiegelbild von Sensor 2 zeichnen, mit dem Laser verbinden, an der Wand ablesen."}
+ {type:"sim",key:"labS1",q:"A5: Triff Sensor 1 über den Spiegel.",tip:"Miss am Lineal, wie weit der Sensor vor der Wand steht. Genauso weit dahinter liegt sein Spiegelbild: Tippe dorthin und lies den Treffpunkt ab."},
+ {type:"sim",key:"labS2",q:"A5 für Schnelle: Triff auch Sensor 2.",tip:"Gleicher Trick: Wie weit steht Sensor 2 vor der Wand? Tippe genauso weit dahinter und lies den Treffpunkt ab."}
 ]}
 ];
 // Aufgaben durchnummerieren
@@ -439,12 +439,14 @@ SIMX.labor=function(){
  $("#labGo").onclick=()=>{mode="z";beam=+sA.value;shot=true;draw();const hit=Math.abs(beam-50)<=1;$("#labR").textContent=hit?"Volltreffer! Das Licht trifft Z.":"Daneben. Wo trifft der blaue Strahl die Skala? Ändere den Winkel und versuch es noch einmal.";if(hit)solve(simKey.labZ)};
  sA.oninput();
  // ---- Mission
- const X=x=>(x-5)*1.6,Y=y=>(y-28)*1.6,WY=125,L=[45,250],S={1:[165,215],2:[180,165]},C=[95,205,120,262];let sen=1,miss={1:0,2:0},last=null;
+ const X=x=>(x-5)*1.6,Y=y=>(y-28)*1.6,WY=125,L=[45,250],S={1:[165,215],2:[180,165]},C=[95,205,120,262];let sen=1,miss={1:0,2:0},last=null,plan=null;
  const opt=k=>{const s=S[k],iy=2*WY-s[1];return L[0]+(s[0]-L[0])*(L[1]-WY)/(L[1]-iy)};
  const inCol=(x,y)=>x>=C[0]&&x<=C[2]&&y>=C[1]&&y<=C[3];
  const dm=()=>{let g=`<rect x="0" y="0" width="340" height="${Y(WY)}" fill="#f1f3f5"/>`+tx(12,14,"hinter der Wand","#999",10,"start");
   for(let m=15;m<=195;m+=5){const l=m%20===0?7:m%10===0?5:3;g+=ln(X(m),Y(WY),X(m),Y(WY)+l,"#555",1.2);if(m%20===0)g+=tx(X(m),Y(WY)+17,m/10,"#444",10)}
   g+=tx(X(198),Y(WY)+17,"cm","#444",9,"start")+spiegel(X(12),Y(WY),X(198),Y(WY));
+  g+=ln(X(8),Y(32),X(8),Y(268),"#888",1.2);for(let m=35;m<=265;m+=5){const d=Math.abs(m-WY),l=d%10===0?6:3;g+=ln(X(8),Y(m),X(8)+l,Y(m),"#888",1.1);if(d%20===0&&d>0)g+=tx(X(8)+8,Y(m)+3,d/10,"#777",8,"start")}g+=tx(X(8)+8,Y(WY)-4,"0","#777",8,"start");
+  if(plan){const t=(L[1]-WY)/(L[1]-plan[1]),ix=L[0]+(plan[0]-L[0])*t;g+=ln(X(L[0]),Y(L[1]),X(plan[0]),Y(plan[1]),"#8E44AD",1.6,"5 4")+`<path d="M${X(plan[0])-6} ${Y(plan[1])-6} L${X(plan[0])+6} ${Y(plan[1])+6} M${X(plan[0])+6} ${Y(plan[1])-6} L${X(plan[0])-6} ${Y(plan[1])+6}" stroke="#8E44AD" stroke-width="2.5"/>`+`<circle cx="${X(ix)}" cy="${Y(WY)}" r="4" fill="#8E44AD"/>`+`<rect x="${X(ix)-26}" y="${Y(WY)-24}" width="52" height="17" rx="4" fill="#fff" stroke="#8E44AD"/>`+tx(X(ix),Y(WY)-11.5,(Math.round(ix)/10).toFixed(1).replace(".",",")+" cm","#8E44AD",10,"middle",true)+(plan[0]>140?tx(X(plan[0])-10,Y(plan[1])+4,"dein Spiegelbild","#8E44AD",9,"end"):tx(X(plan[0])+10,Y(plan[1])+4,"dein Spiegelbild","#8E44AD",9,"start"))}
   g+=`<rect x="${X(C[0])}" y="${Y(C[1])}" width="${(C[2]-C[0])*1.6}" height="${(C[3]-C[1])*1.6}" fill="#d9dde1" stroke="#1E1E1E" stroke-width="1.5"/>`+tx(X(107.5),Y(236),"Säule","#333",11,"middle",true);
   if($("#labH").checked){const s=S[sen],iy=2*WY-s[1];g+=`<circle cx="${X(s[0])}" cy="${Y(iy)}" r="9" fill="none" stroke="${GRN}" stroke-width="2" stroke-dasharray="3 3"/>`+tx(X(s[0])-13,Y(iy)+4,"Spiegelbild",GRN,10,"end")+ln(X(s[0]),Y(iy),X(s[0]),Y(s[1]),GRN,1,"2 4")+ln(X(L[0]),Y(L[1]),X(s[0]),Y(iy),"#999",1.5,"5 4")}
   if(last){g+=last}
@@ -464,11 +466,13 @@ SIMX.labor=function(){
    seg+=ln(X(px),Y(WY),X(ox),Y(oy),ROT,3)+pfeil(X(px),Y(WY),X(ox),Y(oy),ROT,0.5)+`<circle cx="${X(px)}" cy="${Y(WY)}" r="4" fill="${ROT}"/>`}
   last=seg;
   if(hit){$("#labMR").textContent="Treffer! Sensor "+sen+" meldet: Lichtschranke steht.";solve(simKey["labS"+sen])}
-  else{miss[sen]++;$("#labMR").textContent=(blocked?"Der Strahl trifft die Säule.":"Daneben, der Sensor bekommt kein Licht.")+" Prüfe deine Zeichnung auf der Missionsunterlage.";if(miss[sen]>=2)$("#labHL").style.display="block"}
+  else{miss[sen]++;$("#labMR").textContent=(blocked?"Der Strahl trifft die Säule.":"Daneben, der Sensor bekommt kein Licht.")+" Prüfe deinen Plan: Liegt dein Spiegelbild genauso weit hinter der Wand wie der Sensor davor?";if(miss[sen]>=2)$("#labHL").style.display="block"}
   dm()};
- $("#labS1").onclick=()=>{sen=1;last=null;$("#labMR").textContent="";$("#labHL").style.display=miss[1]>=2?"block":"none";$("#labH").checked=false;dm()};
- $("#labS2").onclick=()=>{sen=2;last=null;$("#labMR").textContent="";$("#labHL").style.display=miss[2]>=2?"block":"none";$("#labH").checked=false;dm()};
- $("#labMGo").onclick=shoot;$("#labH").onchange=dm;dm()};
+ $("#labS1").onclick=()=>{sen=1;last=null;plan=null;$("#labMR").textContent="";$("#labHL").style.display=miss[1]>=2?"block":"none";$("#labH").checked=false;dm()};
+ $("#labS2").onclick=()=>{sen=2;last=null;plan=null;$("#labMR").textContent="";$("#labHL").style.display=miss[2]>=2?"block":"none";$("#labH").checked=false;dm()};
+ $("#labMGo").onclick=shoot;$("#labH").onchange=dm;
+ $("#labMis").onclick=e=>{const sv=$("#labMis svg");if(!sv)return;const r=sv.getBoundingClientRect(),px=(e.clientX-r.left)*340/r.width,py=(e.clientY-r.top)*400/r.height;const x=Math.round((px/1.6+5)/5)*5,y=Math.round((py/1.6+28)/5)*5;if(y>=WY||x<15||x>200)return;plan=[x,y];dm()};
+ dm()};
 
 if(!offen(state.room))state.room=ROOMS.findIndex(r=>!fertig(r));
 render();
